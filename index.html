@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hackathon Judge // Score Console</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg-2: #0f1525;
+    --panel: #121a2e;
+    --panel-2: #1a2340;
+    --border: #1f2d4d;
+    --neon: #00f0ff;
+    --neon-2: #7c3aed;
+    --neon-3: #00ff88;
+    --text: #e6f1ff;
+    --text-dim: #8a9bbf;
+    --danger: #ff3860;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.15), transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(0, 240, 255, 0.12), transparent 50%),
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--panel), var(--panel-2));
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon), var(--neon-2), var(--neon-3));
+  }
+  header h1 {
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--neon);
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+  }
+  header h1 .bracket { color: var(--neon-2); }
+  header p {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    color: var(--text-dim);
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--neon); }
+  .tab.active {
+    background: var(--panel);
+    color: var(--neon);
+    border-color: var(--neon);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .panel h2 {
+    font-size: 14px;
+    color: var(--neon-3);
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .panel h2::before { content: '> '; color: var(--neon-2); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  input[type="text"] {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--neon);
+    box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+  }
+
+  button {
+    background: var(--bg-2);
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    align-self: end;
+  }
+  button:hover {
+    background: var(--neon);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  }
+  button.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  button.danger:hover {
+    background: var(--danger);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(255, 56, 96, 0.4);
+  }
+  button.ghost {
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  button.ghost:hover {
+    border-color: var(--text-dim);
+    background: var(--bg-2);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .team-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .team-card:hover { border-color: var(--neon-2); }
+  .team-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .team-info .team-name {
+    font-size: 16px;
+    color: var(--neon);
+    letter-spacing: 1px;
+  }
+  .team-info .project-name {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .team-info .project-name::before { content: '└─ '; color: var(--neon-2); }
+
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .criterion {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .criterion-label {
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+  .criterion-label small {
+    display: block;
+    color: var(--text-dim);
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .score-buttons {
+    display: flex;
+    gap: 6px;
+  }
+  .score-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    letter-spacing: 0;
+    align-self: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .score-btn:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: var(--bg-2);
+    box-shadow: none;
+  }
+  .score-btn.selected {
+    background: var(--neon);
+    color: var(--bg);
+    border-color: var(--neon);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+  }
+
+  .total-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .total-value {
+    font-size: 18px;
+    color: var(--neon-3);
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  }
+
+  .leaderboard table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .leaderboard th {
+    text-align: left;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .leaderboard td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .leaderboard tr:hover td { background: var(--bg-2); }
+  .rank {
+    font-size: 16px;
+    color: var(--text-dim);
+    width: 50px;
+  }
+  .rank.gold { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5); }
+  .rank.silver { color: #c0c0c0; text-shadow: 0 0 8px rgba(192, 192, 192, 0.5); }
+  .rank.bronze { color: #cd7f32; text-shadow: 0 0 8px rgba(205, 127, 50, 0.5); }
+  .leaderboard .lb-team { color: var(--neon); }
+  .leaderboard .lb-project { color: var(--text-dim); font-size: 11px; }
+  .leaderboard .lb-score { color: var(--neon-3); font-size: 16px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .empty-state::before {
+    content: '[ NO_DATA ]';
+    display: block;
+    color: var(--neon-2);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .hidden { display: none; }
+
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .criterion { grid-template-columns: 1fr; }
+    .score-buttons { justify-content: space-between; }
+    .score-btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1><span class="bracket">[</span> HACKATHON_JUDGE <span class="bracket">]</span> :: SCORE_CONSOLE</h1>
+    <p>// equal-weighted scoring system &nbsp;|&nbsp; v1.0</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="setup">⚙ Setup</button>
+    <button class="tab" data-tab="judge">◉ Judge</button>
+    <button class="tab" data-tab="leaderboard">▲ Leaderboard</button>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div class="tab-content" id="tab-setup">
+    <div class="panel">
+      <h2>Add Team</h2>
+      <div class="form-row">
+        <div>
+          <label>Team Name</label>
+          <input type="text" id="input-team" placeholder="e.g. Null Pointers">
+        </div>
+        <div>
+          <label>Project Name</label>
+          <input type="text" id="input-project" placeholder="e.g. AutoScore AI">
+        </div>
+        <button id="btn-add">+ Add</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Registered Teams</h2>
+      <div id="setup-list"></div>
+    </div>
+  </div>
+
+  <!-- JUDGE TAB -->
+  <div class="tab-content hidden" id="tab-judge">
+    <div id="judge-list"></div>
+  </div>
+
+  <!-- LEADERBOARD TAB -->
+  <div class="tab-content hidden" id="tab-leaderboard">
+    <div class="panel leaderboard">
+      <h2>Rankings</h2>
+      <div id="leaderboard-content"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const CRITERIA = [
+    { key: 'impact', label: 'Impact', desc: 'e.g. man-hours saved' },
+    { key: 'technical', label: 'Technical Difficulty', desc: 'e.g. complex algorithms or novel tech' },
+    { key: 'cool', label: 'Cool-Factor', desc: 'wow factor / creativity' }
+  ];
+
+  let teams = []; // { id, name, project, scores: {impact, technical, cool} }
+  let nextId = 1;
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.remove('hidden');
+      if (tab.dataset.tab === 'judge') renderJudge();
+      if (tab.dataset.tab === 'leaderboard') renderLeaderboard();
+      if (tab.dataset.tab === 'setup') renderSetup();
+    });
+  });
+
+  // Add team
+  document.getElementById('btn-add').addEventListener('click', addTeam);
+  document.getElementById('input-project').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTeam();
+  });
+  document.getElementById('input-team').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('input-project').focus();
+  });
+
+  function addTeam() {
+    const name = document.getElementById('input-team').value.trim();
+    const project = document.getElementById('input-project').value.trim();
+    if (!name || !project) return;
+    teams.push({
+      id: nextId++,
+      name,
+      project,
+      scores: { impact: 0, technical: 0, cool: 0 }
+    });
+    document.getElementById('input-team').value = '';
+    document.getElementById('input-project').value = '';
+    document.getElementById('input-team').focus();
+    renderSetup();
+  }
+
+  function removeTeam(id) {
+    teams = teams.filter(t => t.id !== id);
+    renderSetup();
+  }
+
+  function renderSetup() {
+    const list = document.getElementById('setup-list');
+    if (teams.length === 0) {
+      list.innerHTML = '<div class="empty-state">Add a team above to begin</div>';
+      return;
+    }
+    list.innerHTML = teams.map(t => `
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-info">
+            <div class="team-name">${escapeHtml(t.name)}</div>
+            <div class="project-name">${escapeHtml(t.project)}</div>
+          </div>
+          <button class="danger" onclick="removeTeam(${t.id})">Remove</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setScore(teamId, criterion, value) {
+    const team = teams.find(t => t.id === teamId);
+    if (!team) return;
+    team.scores[criterion] = value;
+    renderJudge();
+  }
+  window.setScore = setScore;
+  window.removeTeam = removeTeam;
+
+  function getTotal(team) {
+    return team.scores.impact + team.scores.technical + team.scores.cool;
+  }
+  function getAverage(team) {
+    return (getTotal(team) / 3).toFixed(2);
+  }
+
+  function renderJudge() {
+    const list = document.getElementById('judge-list');
+    if (teams.length === 0) {
+      list.innerHTML = '<div class="panel"><div class="empty-state">No teams registered. Go to Setup tab.</div></div>';
+      return;
+    }
+    list.innerHTML = teams.map(t => `
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-info">
+            <div class="team-name">${escapeHtml(t.name)}</div>
+            <div class="project-name">${escapeHtml(t.project)}</div>
+          </div>
+        </div>
+        <div class="criteria-grid">
+          ${CRITERIA.map(c => `
+            <div class="criterion">
+              <div class="criterion-label">
+                ${c.label}
+                <small>${c.desc}</small>
+              </div>
+              <div class="score-buttons">
+                ${[1,2,3,4,5].map(n => `
+                  <button class="score-btn ${t.scores[c.key] === n ? 'selected' : ''}"
+                          onclick="setScore(${t.id}, '${c.key}', ${n})">${n}</button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="total-bar">
+          <span class="total-label">Total / Avg</span>
+          <span class="total-value">${getTotal(t)} / 15 &nbsp; (${getAverage(t)})</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderLeaderboard() {
+    const content = document.getElementById('leaderboard-content');
+    if (teams.length === 0) {
+      content.innerHTML = '<div class="empty-state">No teams to rank yet</div>';
+      return;
+    }
+    const sorted = [...teams].sort((a, b) => getTotal(b) - getTotal(a));
+    content.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Team / Project</th>
+            <th>Impact</th>
+            <th>Tech</th>
+            <th>Cool</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sorted.map((t, i) => {
+            const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+            const medal = i === 0 ? '01' : i === 1 ? '02' : i === 2 ? '03' : String(i + 1).padStart(2, '0');
+            return `
+              <tr>
+                <td class="rank ${rankClass}">#${medal}</td>
+                <td>
+                  <div class="lb-team">${escapeHtml(t.name)}</div>
+                  <div class="lb-project">${escapeHtml(t.project)}</div>
+                </td>
+                <td>${t.scores.impact}</td>
+                <td>${t.scores.technical}</td>
+                <td>${t.scores.cool}</td>
+                <td class="lb-score">${getTotal(t)}/15</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  renderSetup();
+</script>
+</body>
+</html>
